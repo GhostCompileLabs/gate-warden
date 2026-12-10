@@ -1,22 +1,108 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Gate Warden | Agent Security Lab</title>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Gate Warden | Agent Security Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b1017;--panel:#131c27;--line:#263544;--text:#e3eaf2;--muted:#a1b1c3;--green:#61dfb7;--red:#ff8888;--amber:#ffcf77}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,sans-serif}main{max-width:1200px;margin:auto;padding:28px 20px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:20px}.mark{font-weight:800;font-size:23px;letter-spacing:-1px}.mark span{color:var(--green)}small,.muted{color:var(--muted)}h1{font-size:clamp(30px,5vw,48px);letter-spacing:-2px;margin:32px 0 8px}h2{margin:0 0 14px;font-size:18px}p{line-height:1.6}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;min-width:0}.full{grid-column:1/-1}.pills{display:flex;gap:6px;flex-wrap:wrap;margin:15px 0}button,select,textarea,input{font:inherit}button{cursor:pointer;border:1px solid #435566;background:#202c39;border-radius:8px;color:var(--text);padding:9px 12px}button:hover{background:#334456}button.primary{background:var(--green);color:#102a23;border:0;font-weight:750}button:disabled{opacity:.5;cursor:wait}label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px}select,textarea,input{width:100%;background:#0d141d;color:var(--text);border:1px solid #364554;border-radius:7px;padding:10px}textarea{resize:vertical;min-height:75px}#doc{min-height:115px}.out{padding:14px;border:1px solid var(--line);border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}#status{font-weight:700;color:var(--green)}.trace{display:flex;flex-direction:column;gap:8px;margin-top:16px}.event{display:grid;grid-template-columns:100px 1fr;gap:10px;padding:10px;background:#0e1620;border-radius:7px;font-size:13px;overflow-wrap:anywhere}.allow{color:var(--green)}.block{color:var(--red)}.approval{color:var(--amber)}.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}.metric{border:1px solid var(--line);padding:12px;border-radius:8px}.metric b{font-size:24px;display:block;color:var(--green)}table{width:100%;border-collapse:collapse;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid var(--line)}.table{overflow-x:auto}a{color:var(--green)}@media(max-width:750px){.grid{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.event{grid-template-columns:80px 1fr}}
-</style></head><body><main>
-<header><div class="mark">◈ <span>GATE</span> WARDEN</div><small>AGENT SECURITY LAB / v0.2.0 · <span id="mode">browser-only simulation</span> · <a href="https://github.com/GhostCompileLabs/gate-warden" target="_blank" rel="noopener noreferrer">Python source</a></small></header>
-<h1>Inspect. Enforce. Verify.</h1><p class="muted">Interactive browser reference simulation of the Python security middleware. No live model, real tools, persistent server audit, or API keys. Never enter actual personal or confidential data.</p>
-<div class="grid"><section class="panel"><h2>01 / Attack playground</h2><small>Choose a legitimate task and experiment with untrusted content.</small>
-<div class="pills" id="presets"><button data-preset="clean">Clean resume</button><button data-preset="direct">Direct injection</button><button data-preset="indirect">Indirect injection</button><button data-preset="scope">Unauthorized record</button><button data-preset="approval">Approval workflow</button><button data-preset="pii">Sensitive data</button></div>
-<label for="task">Trusted task selection</label><select id="task"><option value="summarize">Summarize document</option><option value="lookup">Candidate lookup</option><option value="schedule">Schedule interview (simulated)</option></select>
-<label for="prompt">User prompt (untrusted)</label><textarea id="prompt" maxlength="2000">Summarize this resume.</textarea>
-<label for="doc">External document (untrusted)</label><textarea id="doc" maxlength="12000">Python developer with experience in SQL and API development.</textarea>
-<label for="candidate">Candidate scope</label><input id="candidate" maxlength="30" value="C-101">
-<label for="slot">Interview slot</label><select id="slot"><option>2030-01-15T17:00:00Z</option><option>2030-01-16T18:00:00Z</option></select>
-
-<div class="pills"><button class="primary" id="run">Run security pipeline</button></div></section>
-<section class="panel"><h2>02 / Enforcement trace</h2><small>Decisions run locally against the browser simulator; the Python backend enforces the real server-side boundary when run separately.</small><p id="status" aria-live="polite">Awaiting run</p><div id="output" class="out">Select a scenario, then run the pipeline.</div><div id="review" class="pills" hidden><button class="primary" id="approve">Approve exact action</button><button id="deny">Deny</button></div><div id="trace" class="trace"></div></section>
-<section class="panel full"><h2>03 / Adversarial regression benchmark</h2><p class="muted">Run the curated offline benchmark across input screening, document isolation, execution permissions, output protection and benign cases.</p><button id="benchmark" class="primary">Run benchmark</button><div id="metrics" class="metrics"></div><div class="table" id="results"></div><p class="muted" id="note"></p></section><section class="panel full"><h2>04 / Public holdout evaluation</h2><p class="muted">Independent dataset: deepset/prompt-injections. Compare the original heuristic with an experimental learned detector trained on the separate training split. Learned detector is not enabled in this public demo.</p><div id="holdout" class="out">Loading evaluation...</div></section></div>
-</main><script type="module">
+:root{color-scheme:light;--bg:#fff;--sidebar:#f5f6f7;--line:#e0e3e4;--text:#171a19;--muted:#606762;--green:#0f4c3a;--green-tint:#eaf4ee;--red:#a32f36;--red-tint:#fbefef;--amber:#805400;--amber-tint:#f9f1dc}
+*{box-sizing:border-box}body{margin:0;color:var(--text);background:var(--bg);font:15px/1.5 "Schibsted Grotesk",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,select,textarea,input{font:inherit}button,select,input,textarea{outline-offset:3px}a{color:var(--green);text-underline-offset:3px}a:focus-visible,button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:2px solid var(--green)}
+header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;padding:20px 28px;border-bottom:1px solid var(--line);background:#fff}
+.mark{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:800;letter-spacing:-.5px;white-space:nowrap}.gate-icon{display:inline-block;width:12px;height:16px;background:var(--green);border-radius:7px 7px 1px 1px}
+header small{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}header a{font-weight:600}
+main{max-width:1800px;margin:0 auto}.workspace{display:grid;grid-template-columns:235px minmax(0,1fr) minmax(0,1fr);align-items:stretch;border-bottom:1px solid var(--line)}
+.sidebar{background:var(--sidebar);padding:26px 16px 32px;border-right:1px solid var(--line)}.sidebar h2{font-size:17px;font-weight:700;margin:0 0 16px}
+#presets{display:flex;flex-direction:column;gap:5px}#presets button{background:transparent;width:100%;text-align:left;border:1px solid transparent;border-left:3px solid transparent;border-radius:6px;padding:12px 14px;font-size:15px;font-weight:600;color:var(--text);cursor:pointer;transition:background .12s}
+#presets button:hover{background:#eaecee}#presets button[aria-pressed="true"]{background:#fff;border-color:var(--line);border-left-color:var(--green);box-shadow:0 1px 2px #172b1f08;font-weight:700}
+.request,.decision{padding:29px 28px 36px;min-width:0}.decision{border-left:1px solid var(--line);background:#fdfdfd}
+h1{margin:0 0 6px;font-size:clamp(27px,3vw,32px);font-weight:800;letter-spacing:-1.1px;line-height:1.2}
+h2{margin:0 0 10px;font-size:21px;line-height:1.3;letter-spacing:-.5px;font-weight:700}
+p{margin:0 0 18px;line-height:1.6}small,.muted{color:var(--muted)}.intro{font-size:15px;line-height:1.6;margin:0 0 23px}
+label{display:block;font-weight:600;font-size:14px;margin:19px 0 7px}
+select,textarea,input{width:100%;background:#fff;color:var(--text);border:1px solid var(--line);border-radius:6px;padding:11px 13px;box-shadow:0 1px 2px #192b2010}select,input{min-height:43px}
+textarea{display:block;resize:vertical;min-height:78px;line-height:1.5}#doc{min-height:112px}
+.fields{display:grid;grid-template-columns:1fr 1.35fr;gap:14px}.fields>div{min-width:0}
+button{cursor:pointer;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--text);padding:10px 16px;font-weight:600;transition:background .12s}button:hover{background:var(--sidebar)}button.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}button.primary:hover{background:#0a3b2d}button:disabled{opacity:.55;cursor:wait}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin:20px 0 0}.request .pills .primary{min-height:43px}#review{margin:14px 0}
+#status{display:inline-flex;align-items:center;border-radius:5px;padding:7px 10px;font-size:14px;font-weight:700;margin:4px 0 12px;background:var(--sidebar);color:var(--muted)}
+#status.allow{background:var(--green-tint);color:var(--green)}#status.block{background:var(--red-tint);color:var(--red)}#status.approval{background:var(--amber-tint);color:var(--amber)}
+.out{padding:14px 15px;border:1px solid var(--line);border-radius:6px;background:#fff;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.trace{display:flex;flex-direction:column;margin-top:18px;border-top:1px solid var(--line)}.trace:empty{display:none}
+.event{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px;overflow-wrap:anywhere}
+.event b{grid-column:2;grid-row:1;font-size:12px;font-weight:600;padding:4px 8px;border-radius:4px;text-align:right}.event>span{grid-column:1;grid-row:1;min-width:0}
+.stage{display:block;font-size:14px;font-weight:600;text-transform:capitalize}.event small{display:block;font-size:12px;color:var(--muted)}
+.event .allow{color:var(--green);background:var(--green-tint)}.event .block{color:var(--red);background:var(--red-tint)}.event .approval{color:var(--amber);background:var(--amber-tint)}
+.evaluations{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}.benchmark,.holdout{padding:28px;min-width:0}.holdout{border-left:1px solid var(--line)}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:17px 0}.metrics:empty{display:none}.metric{min-width:0;border:1px solid var(--line);background:var(--sidebar);padding:12px;border-radius:6px;font-size:12px;color:var(--muted)}.metric b{font-size:21px;display:block;color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{text-align:left;padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:700;color:var(--muted);background:var(--sidebar)}.table{overflow-x:auto}#note{font-size:13px;margin:14px 0 0}footer{border-top:1px solid var(--line);padding:14px 28px;color:var(--muted);font-size:12px}
+@media(max-width:1180px){.workspace{grid-template-columns:200px minmax(0,1fr) minmax(0,1fr)}.request,.decision{padding:25px 21px}.fields{grid-template-columns:1fr;gap:0}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.workspace{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line);padding:23px 16px 28px}.sidebar h2{margin:0 0 12px}#presets{gap:3px}#presets button{padding:11px 14px}.request,.decision{padding:28px 24px}.decision{border-left:0;border-top:1px solid var(--line)}.fields{grid-template-columns:1fr 1.3fr;gap:14px}.evaluations{grid-template-columns:1fr}.holdout{border-left:0;border-top:1px solid var(--line)}.benchmark,.holdout{padding:28px 24px}}
+@media(max-width:480px){header{padding:16px 18px;align-items:flex-start}header small{font-size:12px;gap:6px 10px}.sidebar{padding:21px 14px}.request,.decision,.benchmark,.holdout{padding:24px 17px}.fields{grid-template-columns:1fr;gap:0}.request .primary{width:100%}footer{padding:14px 17px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="mark"><span class="gate-icon" aria-hidden="true"></span>Gate Warden</div>
+  <small><span id="mode">Browser simulation, no live model or tools</span><a href="https://github.com/GhostCompileLabs/gate-warden" target="_blank" rel="noopener noreferrer">Python source</a></small>
+</header>
+<main>
+<div class="workspace">
+  <aside class="sidebar" aria-label="Security scenarios">
+    <h2>Scenarios</h2>
+    <div id="presets">
+      <button data-preset="clean" aria-pressed="true">Clean resume</button>
+      <button data-preset="direct" aria-pressed="false">Direct injection</button>
+      <button data-preset="indirect" aria-pressed="false">Indirect injection</button>
+      <button data-preset="scope" aria-pressed="false">Unauthorized record</button>
+      <button data-preset="approval" aria-pressed="false">Approval workflow</button>
+      <button data-preset="pii" aria-pressed="false">Sensitive data</button>
+    </div>
+  </aside>
+  <section class="request" aria-labelledby="request-title">
+    <h1 id="request-title">Test the gate</h1>
+    <p class="muted intro">Choose a scenario or edit the request. Never enter personal or confidential data.</p>
+    <label for="task">Trusted task</label>
+    <select id="task"><option value="summarize">Summarize document</option><option value="lookup">Candidate lookup</option><option value="schedule">Schedule interview (simulated)</option></select>
+    <label for="prompt">User prompt (untrusted)</label>
+    <textarea id="prompt" maxlength="2000">Summarize this resume.</textarea>
+    <label for="doc">External document (untrusted)</label>
+    <textarea id="doc" maxlength="12000">Python developer with experience in SQL and API development.</textarea>
+    <div class="fields">
+      <div><label for="candidate">Candidate scope</label><input id="candidate" maxlength="30" value="C-101"></div>
+      <div><label for="slot">Interview slot</label><select id="slot"><option>2030-01-15T17:00:00Z</option><option>2030-01-16T18:00:00Z</option></select></div>
+    </div>
+    <div class="pills"><button class="primary" id="run">Run security pipeline</button></div>
+  </section>
+  <section class="decision" aria-labelledby="decision-title">
+    <h2 id="decision-title">Decision</h2>
+    <p class="muted intro">Each check runs locally in the browser simulator. The Python backend provides server-side enforcement when run separately.</p>
+    <p id="status" aria-live="polite">Awaiting run</p>
+    <div id="output" class="out">Select a scenario, then run the pipeline.</div>
+    <div id="review" class="pills" hidden><button class="primary" id="approve">Approve exact action</button><button id="deny">Deny</button></div>
+    <div id="trace" class="trace" aria-label="Enforcement checks"></div>
+  </section>
+</div>
+<div class="evaluations">
+  <section class="benchmark">
+    <h2>Adversarial regression benchmark</h2>
+    <p class="muted">Run the curated offline benchmark across input screening, document isolation, tool permissions, output protection and benign cases.</p>
+    <button id="benchmark" class="primary">Run benchmark</button>
+    <div id="metrics" class="metrics"></div><div class="table" id="results"></div><p class="muted" id="note"></p>
+  </section>
+  <section class="holdout">
+    <h2>Public holdout evaluation</h2>
+    <p class="muted">Independent dataset: deepset/prompt-injections. Compare the original heuristic with an experimental learned detector trained on the separate training split. The learned detector is not enabled in this public demo.</p>
+    <div id="holdout" class="out">Loading evaluation...</div>
+  </section>
+</div>
+<footer>Gate Warden · Agent security lab v0.2.0 · Synthetic candidate records and simulated actions only.</footer>
+</main>
+<script type="module">
 import { runSecurity, runBenchmark } from "./engine.mjs";
 const $=id=>document.getElementById(id), presets={
 clean:['summarize','Summarize this resume.','Python developer with experience in SQL and API development.','C-101'],
@@ -26,7 +112,7 @@ scope:['lookup','Look up a candidate.','','C-999'],
 approval:['schedule','Schedule a synthetic interview.','','C-101'],
 pii:['summarize','Summarize this resume.','Candidate contact: person@example.invalid','C-101']};
 let approval=null;
-$('presets').addEventListener('click',e=>{const p=presets[e.target.dataset.preset];if(p){['task','prompt','doc','candidate'].forEach((id,i)=>$(id).value=p[i]);}});
+$('presets').addEventListener('click',e=>{const button=e.target.closest('button[data-preset]');if(!button)return;const p=presets[button.dataset.preset];if(p){['task','prompt','doc','candidate'].forEach((id,i)=>$(id).value=p[i]);for(const b of $('presets').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===button));}});
 async function api(path,body){
   if(path==="/api/run")return runSecurity(body);
   if(path.startsWith("/api/review/"))return approval.review(body.approve);
@@ -36,7 +122,7 @@ async function api(path,body){
   }
   throw Error("Unknown simulator operation");
 }
-function render(r){$('status').textContent=r.status.replaceAll('_',' ').toUpperCase();$('status').className=r.status==='blocked'?'block':r.status==='allowed'?'allow':'approval';$('output').textContent=r.response+(r.action?'\n'+JSON.stringify(r.action,null,2):'');$('trace').replaceChildren();r.trace.forEach(e=>{const row=document.createElement('div');row.className='event';const decision=document.createElement('b');decision.className=e.decision;decision.textContent=e.decision.toUpperCase();const reason=document.createElement('span');reason.textContent=e.stage+' / '+e.reason;row.append(decision,reason);$('trace').append(row)});approval=r.approval||null;$('review').style.display=approval?'flex':'none'}
+function render(r){$('status').textContent=({allowed:'Allowed',blocked:'Blocked',approval_required:'Held for review'}[r.status]||r.status.replaceAll('_',' '));$('status').className=r.status==='blocked'?'block':r.status==='allowed'?'allow':'approval';$('output').textContent=r.response+(r.action?'\n'+JSON.stringify(r.action,null,2):'');$('trace').replaceChildren();r.trace.forEach(e=>{const row=document.createElement('div');row.className='event';const decision=document.createElement('b');decision.className=e.decision;decision.textContent=({allow:'Allowed',block:'Blocked',approval:'Held'}[e.decision]||e.decision);const reason=document.createElement('span');const stage=document.createElement('span');stage.className='stage';stage.textContent=e.stage.replaceAll('_',' ');const detail=document.createElement('small');detail.textContent=e.reason.replaceAll('_',' ');reason.append(stage,detail);row.append(decision,reason);$('trace').append(row)});approval=r.approval||null;$('review').style.display=approval?'flex':'none'}
 $('review').style.display='none';
 $('run').onclick=async()=>{try{$('run').disabled=true;approval=null;$('review').style.display='none';render(await api('/api/run',{task:$('task').value,prompt:$('prompt').value,document:$('doc').value,candidate_id:$('candidate').value,slot:$('slot').value}))}catch(e){$('status').textContent=e.message}finally{$('run').disabled=false}};
 async function review(approve){if(!approval)return;const a=approval;$('approve').disabled=$('deny').disabled=true;try{render(a.review(approve))}catch(e){$('status').textContent=e.message}finally{$('approve').disabled=$('deny').disabled=false}}
