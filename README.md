@@ -12,6 +12,8 @@ pinned: false
 
 **Trust the model to reason. Never trust it to authorize actions.**
 
+[Try the live Hugging Face browser simulator](https://huggingface.co/spaces/CodeAntidote/gate-warden) · [Python source and tests](https://github.com/GhostCompileLabs/gate-warden)
+
 Gate Warden is an open-source, model-independent agent security middleware and interactive adversarial evaluation lab. It uses a synthetic recruitment workflow to demonstrate defense against direct and indirect prompt injection, unauthorized tool proposals, and sensitive output.
 
 > Research prototype, not a production security product. All candidate records and tool side effects are simulated. Do not submit real resumes, personal information, secrets, or company documents.
