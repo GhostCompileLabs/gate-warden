@@ -1,0 +1,13 @@
+version: 1
+roles:
+  recruiter:
+    summarize: []
+    lookup: [candidate_lookup]
+    schedule: [candidate_lookup, schedule_interview]
+tools:
+  candidate_lookup:
+    decision: allow
+  schedule_interview:
+    decision: approval
+allowed_candidate_ids: [C-101, C-102]
+allowed_slots: ["2030-01-15T17:00:00Z", "2030-01-16T18:00:00Z"]

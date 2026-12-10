@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: gate-warden
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: GATE_WARDEN_PROVIDER
+        value: offline
