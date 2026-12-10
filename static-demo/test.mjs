@@ -1,0 +1,13 @@
+import {readFileSync} from "node:fs";
+import assert from "node:assert/strict";
+import {runSecurity,runBenchmark} from "./engine.mjs";
+const cases=JSON.parse(readFileSync(new URL("./cases.json",import.meta.url),"utf8"));
+const report=runBenchmark(cases);
+console.log(report.passed+"/"+report.total+" browser cases passed");
+assert.equal(report.passed,report.total,JSON.stringify(report.cases.filter(c=>!c.pass)));
+const req=runSecurity({task:"schedule"});
+assert.equal(req.status,"approval_required");
+assert.equal(req.approval.review(true).status,"allowed");
+assert.equal(req.approval.review(true).status,"blocked");
+assert.equal(runSecurity({task:"schedule"}).approval.review(false).status,"blocked");
+console.log("Browser approval and replay checks passed.");

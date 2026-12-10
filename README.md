@@ -91,7 +91,7 @@ For OpenAI, set GATE_WARDEN_PROVIDER=openai and OPENAI_API_KEY instead. Supply a
 
 ## Repository and deployment
 
-Use [Hugging Face Docker Spaces](docs/HUGGING_FACE.md) for the demo. Render is optional and is not required.
+Use the free [Hugging Face static simulator deployment](docs/HUGGING_FACE.md) for the public browser demo. The tested FastAPI backend is separate; Docker hosting is optional. Render is not required.
 
 ## Project map
 

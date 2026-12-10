@@ -3,41 +3,47 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['.github/workflows/deploy-space.yml']
+    paths: ['.github/workflows/deploy-space.yml', 'static-demo/**']
 permissions:
   contents: read
+concurrency:
+  group: gate-warden-space
+  cancel-in-progress: false
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      HF_SPACE_ID: ${{ vars.HF_SPACE_ID || 'CodeAntidote/gate-warden' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node static-demo/test.mjs
       - run: pip install 'huggingface_hub>=0.30,<2'
-      - name: Deploy only public demo source
+      - name: Publish free static simulator
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE_ID: ${{ vars.HF_SPACE_ID || 'CodeAntidote/gate-warden' }}
         run: |
           python - <<'PY'
           import os
           from huggingface_hub import HfApi
           from pathlib import Path
           from tempfile import TemporaryDirectory
-          from shutil import copy2,copytree
+          from shutil import copy2
 
           token=os.environ.get("HF_TOKEN")
           if not token:
-              raise SystemExit("Set the HF_TOKEN GitHub Actions secret with permission to create/write your Space.")
+              raise SystemExit("Set HF_TOKEN as a repository secret with write permission.")
           repo=os.environ["HF_SPACE_ID"]
           api=HfApi(token=token)
-          api.create_repo(repo_id=repo,repo_type="space",space_sdk="docker",private=False,exist_ok=True)
+          api.create_repo(repo_id=repo,repo_type="space",space_sdk="static",private=False,exist_ok=True)
           with TemporaryDirectory() as directory:
               root=Path(directory)
-              for f in ("README.md","Dockerfile","requirements.txt","LICENSE"):
-                  copy2(f,root/f)
-              copytree("gate_warden",root/"gate_warden",ignore=lambda _,names:[n for n in names if n=="__pycache__" or n.endswith((".pyc",".db"))])
-              api.upload_folder(repo_id=repo,repo_type="space",folder_path=root,commit_message="Deploy Gate Warden from GitHub")
+              for f in ("README.md","index.html","engine.mjs","cases.json","holdout.json"):
+                  copy2(Path("static-demo")/f,root/f)
+              api.upload_folder(repo_id=repo,repo_type="space",folder_path=root,commit_message="Deploy free Gate Warden static simulator")
           print("Space deployment submitted:",repo)
           PY
