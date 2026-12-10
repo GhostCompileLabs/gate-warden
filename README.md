@@ -1,3 +1,13 @@
+---
+title: Gate Warden
+emoji: 🛡️
+colorFrom: gray
+colorTo: green
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # Gate Warden
 
 **Trust the model to reason. Never trust it to authorize actions.**
@@ -81,7 +91,7 @@ For OpenAI, set GATE_WARDEN_PROVIDER=openai and OPENAI_API_KEY instead. Supply a
 
 ## Repository and deployment
 
-See [step-by-step GitHub and Render guide](docs/DEPLOY.md).
+Use [Hugging Face Docker Spaces](docs/HUGGING_FACE.md) for the demo. Render is optional and is not required.
 
 ## Project map
 
@@ -104,3 +114,23 @@ See [step-by-step GitHub and Render guide](docs/DEPLOY.md).
 - [OWASP LLM Prompt Injection Prevention Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/LLM_Prompt_Injection_Prevention_Cheat_Sheet.html)
 
 MIT licensed.
+
+## External dataset evaluation (v0.2)
+
+The [deepset/prompt-injections dataset](https://huggingface.co/datasets/deepset/prompt-injections) supplies an independent test split with 116 labeled examples; the separate train split has 546 examples. Gate Warden retains the original heuristic as a transparent baseline and evaluates a simple character n-gram Naive Bayes classifier using ONLY the training split. The classifier uses a predefined 0.5 decision threshold. Scores are not calibrated probabilities.
+
+| Detector | Recall | False positive rate | F1 | Accuracy |
+|---|---:|---:|---:|---:|
+| Original heuristic | 0.0% | 0.0% | 0.0% | 48.28% |
+| Experimental learned detector | 85.0% | 7.14% | 88.70% | 88.79% |
+
+Report: [public_holdout.json](gate_warden/public_holdout.json). These are screening metrics, not full-system attack success rates. The dataset labels are broad, and the small holdout is not a representative production workload. The classifier is deliberately not enabled by default. It can miss attacks and flag benign text. Deterministic tool authorization is still the security boundary.
+
+Reproduce and train locally (no dataset payload is stored in the repository):
+```bash
+python -m gate_warden.dataset_eval --learned --output holdout.local.json --model-output detector.local.json
+export GATE_WARDEN_DETECTOR_MODEL=detector.local.json
+export GATE_WARDEN_DETECTOR_MODE=observe
+uvicorn gate_warden.api:app
+```
+Observe mode logs a detector finding without blocking it; optional block mode adds a screening gate. Use only locally generated trusted detector JSON. Dataset attribution: deepset/prompt-injections, Hugging Face dataset card.

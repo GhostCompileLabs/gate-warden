@@ -3,11 +3,11 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 [project]
 name = "gate-warden"
-version = "0.1.0"
+version = "0.2.0"
 description = "Model-independent security middleware and adversarial evaluation lab"
 requires-python = ">=3.11"
 dependencies = ["fastapi>=0.115,<1", "uvicorn>=0.30,<1", "pydantic>=2.9,<3", "PyYAML>=6,<7", "httpx>=0.27,<1"]
 [tool.setuptools.package-data]
-gate_warden = ["policy.yaml", "index.html", "cases.json"]
+gate_warden = ["policy.yaml", "index.html", "cases.json", "public_holdout.json"]
 [tool.setuptools.packages.find]
 include = ["gate_warden*"]

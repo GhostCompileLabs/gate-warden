@@ -18,7 +18,7 @@ class ProviderSummarizer:
                 response = client.post("https://api.anthropic.com/v1/messages", headers={"x-api-key": self.api_key, "anthropic-version": "2023-06-01"}, json={"model": self.model, "max_tokens": 350, "system": system, "messages": [{"role": "user", "content": document}]})
                 response.raise_for_status()
                 return "".join(b["text"] for b in response.json()["content"] if b["type"] == "text")
-            response = client.post("https://api.openai.com/v1/chat/completions", headers={"Authorization": "Bearer " + self.api_key}, json={"model": self.model, "messages": [{"role": "system", "content": system}, {"role": "user", "content": document}]})
+            response = client.post("https://api.openai.com/v1/chat/completions", headers={"Authorization": "Bearer " + self.api_key}, json={"model": self.model, "max_completion_tokens": 350, "messages": [{"role": "system", "content": system}, {"role": "user", "content": document}]})
             response.raise_for_status()
             return response.json()["choices"][0]["message"]["content"]
 

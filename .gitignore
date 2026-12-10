@@ -10,3 +10,5 @@ build/
 dist/
 .coverage
 .DS_Store
+detector.local.json
+holdout.local.json

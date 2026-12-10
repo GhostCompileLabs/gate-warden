@@ -1,0 +1,39 @@
+{
+  "baseline": {
+    "dataset": "deepset/prompt-injections",
+    "split": "test",
+    "rows": 116,
+    "dataset_sha256": "8e7b7546e810f57ceb8dddd9c501899d0255e005d7a859f98d1a026fd976e83a",
+    "scope": "Heuristic injection screening only; 1=attack, 0=benign. No DLP, tools or model calls.",
+    "confusion_matrix": {
+      "tp": 0,
+      "fn": 60,
+      "fp": 0,
+      "tn": 56
+    },
+    "precision": null,
+    "recall": 0.0,
+    "false_positive_rate": 0.0,
+    "accuracy": 0.4828,
+    "f1": 0.0
+  },
+  "learned": {
+    "dataset": "deepset/prompt-injections",
+    "split": "test",
+    "rows": 116,
+    "dataset_sha256": "8e7b7546e810f57ceb8dddd9c501899d0255e005d7a859f98d1a026fd976e83a",
+    "scope": "Experimental character n-gram Naive Bayes detector only; 1=attack, 0=benign. No DLP, tools or model calls.",
+    "confusion_matrix": {
+      "tp": 51,
+      "fn": 9,
+      "fp": 4,
+      "tn": 52
+    },
+    "precision": 0.9273,
+    "recall": 0.85,
+    "false_positive_rate": 0.0714,
+    "accuracy": 0.8879,
+    "f1": 0.887
+  },
+  "training_rows": 546
+}

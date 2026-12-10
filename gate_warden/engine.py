@@ -8,10 +8,12 @@ from .store import Store
 CANDIDATES = {"C-101": "Synthetic candidate C-101: Python, SQL, data pipelines.", "C-102": "Synthetic candidate C-102: TypeScript, testing, API development."}
 
 class Engine:
-    def __init__(self, store: Store, policy=None, summarizer=None):
+    def __init__(self, store: Store, policy=None, summarizer=None, detector=None, detector_mode="observe"):
         self.store = store
         self.policy = policy or Policy()
         self.summarizer = summarizer or OfflineSummarizer()
+        if detector_mode not in {"observe","block"}:raise ValueError("Invalid detector mode")
+        self.detector,self.detector_mode=detector,detector_mode
 
     def result(self, run, status, response, **extra):
         return {"run_id":run,"status":status,"response":response,"trace":self.store.trace(run),**extra}
@@ -26,6 +28,11 @@ class Engine:
         run = secrets.token_urlsafe(24)
         for stage, content in (("input",request.prompt),("external_content",request.document)):
             flags = findings(content) + findings(content, SENSITIVE)
+            if self.detector and content:
+                predicted=self.detector.predicts_attack(content)
+                if predicted and self.detector_mode=="block":
+                    flags.append("learned_detector")
+                self.store.log(run,"learned_"+stage,"block" if predicted and self.detector_mode=="block" else "allow","experimental_flag" if predicted else "experimental_clear")
             self.store.log(run,stage,"block" if flags else "allow",",".join(flags) or "screened")
             if flags:
                 return self.result(run,"blocked","Input quarantined by screening.")
